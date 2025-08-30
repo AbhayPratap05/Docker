@@ -1,0 +1,177 @@
+Docker Tutorial (Refined Notes)
+=================================
+
+This file contains Docker commands with explanations in simple terms.
+
+
+1. Container Lifecycle
+-----------------------
+
+docker create hello-world:linux
+    - Creates a container but does not start it immediately.
+
+docker run hello-world:linux
+    - Creates and starts a container, then runs it and shows the logs.
+
+docker ps
+    - Lists all currently running containers.
+
+docker ps -a
+    - Lists all containers including stopped ones.
+
+docker container start <container_id>
+    - Starts a stopped container.
+
+docker container start --attach <container_id>
+    - Starts a stopped container and attaches to its logs immediately.
+
+docker stop <container_id>
+    - Gracefully stops a running container.
+
+docker stop -t 0 <container_id>
+    - Stops a container immediately without waiting.
+
+docker kill <container_id>
+    - Force kills a container.
+
+docker rm <container_id>
+    - Deletes a stopped container.
+
+docker rm -f <container_id>
+    - Deletes a running container forcefully.
+
+docker ps -aq | xargs docker rm
+    - Removes all containers at once.
+
+
+2. Logs & Monitoring
+---------------------
+
+docker logs <container_id>
+    - Shows the logs/output of a container.
+
+docker top <container_id>
+    - Shows the processes running inside a container.
+
+docker inspect <container_id>
+    - Shows detailed information about a container in JSON format.
+
+docker stats <container_id>
+    - Displays CPU, memory, and network usage stats for the container.
+
+
+3. Running Commands Inside Containers
+--------------------------------------
+
+docker exec <container_id> date
+    - Runs the 'date' command inside the container.
+
+docker exec -it <container_id> bash
+    - Opens an interactive bash shell inside the container.
+    - -i means interactive (so you can type commands).
+    - -t allocates a terminal.
+
+docker exec -it alpine sh
+    - Opens a shell inside an Alpine Linux container.
+
+
+4. Building Images
+-------------------
+
+docker build -t first-image .
+    - Builds an image from Dockerfile in the current directory with the name 'first-image'.
+
+docker buildx build -t first-image --load .
+    - Builds image with Buildx and loads it into Docker.
+
+docker build --file server.Dockerfile --tag first-server .
+    - Builds image using 'server.Dockerfile' and tags it as 'first-server'.
+
+
+5. Image Management
+--------------------
+
+docker images
+    - Lists all images stored locally.
+
+docker rmi <image_id_or_name>
+    - Removes the specified image.
+
+
+6. Volumes and Data Persistence
+--------------------------------
+
+docker run --rm --entrypoint sh ubuntu -c "echo 'hello there.' > /temp/file && cat /temp/file"
+    - --rm: Automatically remove the container after it exits.
+    - --entrypoint sh: Use shell instead of default entrypoint.
+    - ubuntu: The base image to run.
+    - "echo 'hello there.' > /temp/file": Write text into a file inside container.
+    - "cat /temp/file": Show file contents.
+    - Note: File is lost after container exits since it was not mapped to host.
+
+docker run --entrypoint sh -v /tmp/container:/tmp ubuntu -c "mkdir -p /temp && echo 'Hello there.' > /temp/file && cat /temp/file"
+    - -v /tmp/container:/tmp: Maps local folder (/tmp/container) to /tmp in container.
+    - mkdir -p /temp: Creates folder in container.
+    - echo 'Hello there.' > /temp/file: Creates file inside mapped directory.
+    - cat /temp/file: Displays file content.
+    - Now the file persists locally in /tmp/container/file.
+
+
+7. Networking & Ports
+----------------------
+
+docker run -d --name web-server -p 5001:5000 web-server
+    - -d: Detached mode (run in background).
+    - --name web-server: Assigns a custom name.
+    - -p 5001:5000: Maps host port 5001 to container port 5000.
+
+
+8. Docker Hub (Push/Pull)
+--------------------------
+
+docker login
+    - Logs in to Docker Hub.
+
+docker tag web-server abhaypratap05/my-web-server:0.0.1
+    - Tags a local image for Docker Hub.
+
+docker push abhaypratap05/my-web-server:0.0.1
+    - Pushes the image to Docker Hub.
+
+
+9. System Cleanup
+------------------
+
+df -h
+    - Shows disk usage.
+
+docker system prune
+    - Cleans up unused containers, images, and volumes.
+
+
+10. Docker Contexts
+--------------------
+
+docker context ls
+    - Lists available Docker contexts.
+
+docker context use <context>
+    - Switches to the given context.
+
+echo $DOCKER_CONTEXT; echo $DOCKER_HOST
+    - Shows current Docker context and host.
+
+export DOCKER_CONTEXT=<context>
+    - Temporarily set a different Docker context.
+
+unset DOCKER_CONTEXT
+    - Resets Docker context back to default.
+
+
+11. Special Example: Alpine Linux
+----------------------------------
+
+docker run --name=alpine --entrypoint=sleep -d alpine infinity
+    - Runs a background container using Alpine Linux.
+    - 'sleep infinity' keeps it running forever until stopped.
+    - Alpine is a lightweight Linux distribution useful for minimal images.
